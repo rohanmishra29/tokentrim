@@ -7,3 +7,11 @@
 **Learned:** DeepSeek's live December 2026 catalog has two active models (`deepseek-v4-pro` and `deepseek-flash`) with peak/off-peak windows rather than a 3-model tier, and Google's Gemini 4 Hydrogen omits deferred batch support—both edge cases need explicit handling in the deterministic cost engine rather than blanket percentage assumptions.
 **Stuck on:** Deciding the exact non-overlapping application order of optimization levers so prompt caching and model downgrades never double-count savings.
 **Tomorrow:** Implement `src/lib/cost-engine.ts` with strict sequential lever math (Model Downgrade → Prompt Caching → Batch Processing → Confidence-Based Routing → Meterline 20% Committed Capacity), write 8+ Vitest unit tests, and reach out to 5 founders/developers for customer interviews.
+
+## Day 2
+2026-12-16
+**Hours worked:** 3
+**Shipped today:** Built the deterministic waterfall cost engine (`src/lib/cost-engine.ts`), strict Zod intake validation schema (`src/lib/intake-schema.ts`), and 10 passing Vitest unit tests (`__tests__/cost-engine.test.ts`, `__tests__/intake-schema.test.ts`, `TESTS.md`). Fixed Next.js 16 ESLint invocation in `package.json` so GitHub Actions CI runs green.
+**Learned:** Partitioning traffic upfront into deferrable batch (`batchableShare`) vs. real-time (`1 - batchableShare`) and running model downgrade first prevents double-counting savings across levers, while still accurately capturing Gemini 4 Hydrogen's 0% batch discount and Together AI's lack of serverless prompt caching.
+**Stuck on:** Next.js 16 replaced `next lint` with direct `eslint`, causing an initial CI/local lint path error until updated in `package.json`.
+**Tomorrow:** Build Feature 2 (the `/api/parse-workload` server route using structured LLM JSON output with IP rate limiting, input cap, hard <= $5/day spend ceiling, and manual fallback) and Feature 1 (multi-line Workload Input UI with `localStorage` persistence and inferred-field badges).
