@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TokenTrim
 
-## Getting Started
+Deterministic LLM API cost-audit and optimization calculator built with Next.js, TypeScript, Zod, and Tailwind CSS.
 
-First, run the development server:
+## How It Works
+
+TokenTrim evaluates each workload line through a sequential waterfall engine (`src/lib/cost-engine.ts`) with **zero double-counting**:
+
+1. **Model Downgrade** — Picks the lowest-cost eligible model that satisfies the line's quality requirement.
+2. **Prompt Caching** — Applies cache-read discounts to the repeated prefix share.
+3. **24h Batch API** — Applies provider batch discounts to the batchable traffic share.
+4. **Economy Routing** — Routes easy real-time queries (40% share) to economy-tier models.
+5. **Meterline 20% Commit** — Projects a flat 20% committed-capacity discount on the remaining spend.
+
+Optional plain-English intake (`POST /api/parse-workload`) extracts structured workload lines with Zod validation, rate-limiting, and a daily spend guardrail—falling back gracefully to the manual editor if no API key is configured or a limit is hit.
+
+## Project Structure
+
+- `src/app/page.tsx` — Main calculator view wiring `WorkloadBuilder` and `ResultsDashboard`
+- `src/app/api/parse-workload/route.ts` — Zod-validated plain-English AI intake endpoint
+- `src/components/WorkloadBuilder.tsx` — Plain-English intake, multi-line editor, `Inferred` badges, and `localStorage` persistence
+- `src/components/ResultsDashboard.tsx` — Waterfall breakdown bars, per-line savings cards, top-3 eligible models, and spend-tier CTAs
+- `src/lib/cost-engine.ts` — Deterministic waterfall calculation engine
+- `src/lib/prompts.ts` — Intake system prompt and normalization helpers
+- `src/lib/rate-limit.ts` — In-memory rate limiter and daily budget guardrails
+- `PRICING_SOURCES.md`, `MODEL_TIERS.md`, `PROMPTS.md`, `TESTS.md`, `BUILD_LOG.md`, `CUSTOMER_CONVERSATIONS.md` — Supporting docs and audit logs
+
+## Local Development & Verification
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Run the full CI verification suite:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run typecheck && npm run lint && npm test && npm run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Optional Environment Variables
 
-## Learn More
+Create `.env.local` if you want to enable live plain-English AI parsing:
 
-To learn more about Next.js, take a look at the following resources:
+- `GEMINI_API_KEY`
+- `OPENAI_API_KEY`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Without either key, the app runs fully client-side using the manual workload editor and deterministic pricing catalog.

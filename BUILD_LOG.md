@@ -15,3 +15,8 @@
 **Learned:** Partitioning traffic upfront into deferrable batch (`batchableShare`) vs. real-time (`1 - batchableShare`) and running model downgrade first prevents double-counting savings across levers, while still accurately capturing Gemini 4 Hydrogen's 0% batch discount and Together AI's lack of serverless prompt caching.
 **Stuck on:** Next.js 16 replaced `next lint` with direct `eslint`, causing an initial CI/local lint path error until updated in `package.json`.
 **Tomorrow:** Build Feature 2 (the `/api/parse-workload` server route using structured LLM JSON output with IP rate limiting, input cap, hard <= $5/day spend ceiling, and manual fallback) and Feature 1 (multi-line Workload Input UI with `localStorage` persistence and inferred-field badges).
+
+## Day 3 (2026-12-17)
+- Finalized `README.md` with architecture, waterfall math, and local verification instructions.
+- Added `CUSTOMER_CONVERSATIONS.md` template to log buyer discovery and validation calls.
+- Verified `tsc --noEmit`, `eslint`, `vitest` (10/10 passing), and `next build` all pass cleanly.
