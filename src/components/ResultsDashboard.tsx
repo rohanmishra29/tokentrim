@@ -14,6 +14,9 @@ const fmtUsd = (n: number) =>
 export function ResultsDashboard({ report }: ResultsDashboardProps) {
   const [alertEmail, setAlertEmail] = useState('');
   const [alertSaved, setAlertSaved] = useState(false);
+  const [alertError, setAlertError] = useState<string | null>(null);
+  const [alertSubmitting, setAlertSubmitting] = useState(false);
+  const [honeyWebsite, setHoneyWebsite] = useState("");
 
   const {
     totalCurrentMonthly,
@@ -188,10 +191,39 @@ export function ResultsDashboard({ report }: ResultsDashboardProps) {
             {alertSaved ? (
               <p className="text-xs font-semibold text-emerald-700">Subscribed to pricing updates.</p>
             ) : (
-              <form onSubmit={(e) => { e.preventDefault(); if (alertEmail.trim()) setAlertSaved(true); }} className="flex gap-2">
+              <form onSubmit={async (e) => {
+                e.preventDefault();
+                if (!alertEmail.trim()) return;
+                setAlertSubmitting(true);
+                setAlertError(null);
+                try {
+                  const res = await fetch("/api/leads", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      email: alertEmail.trim(),
+                      leadType: "price_alert",
+                      monthlySpendUsd: totalCurrentMonthly,
+                      website: honeyWebsite,
+                    }),
+                  });
+                  const data = await res.json().catch(() => ({}));
+                  if (!res.ok) {
+                    setAlertError(data.error || "Could not save alert right now.");
+                  } else {
+                    setAlertSaved(true);
+                  }
+                } catch {
+                  setAlertError("Network error. Please try again.");
+                } finally {
+                  setAlertSubmitting(false);
+                }
+              }} className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <input type="text" tabIndex={-1} autoComplete="off" value={honeyWebsite} onChange={(e) => setHoneyWebsite(e.target.value)} aria-hidden="true" className="hidden" />
                 <label htmlFor="price-alert-email" className="sr-only">Email for price alerts</label>
                 <input id="price-alert-email" type="email" required value={alertEmail} onChange={(e) => setAlertEmail(e.target.value)} placeholder="you@company.com" className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900" />
-                <button type="submit" className="rounded-lg bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800">Notify Me</button>
+                <button type="submit" disabled={alertSubmitting} className="rounded-lg bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60">{alertSubmitting ? "Saving..." : "Notify Me"}</button>
+                {alertError && <p className="text-xs text-rose-600">{alertError}</p>}
               </form>
             )}
           </div>

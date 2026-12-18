@@ -20,3 +20,8 @@
 - Finalized `README.md` with architecture, waterfall math, and local verification instructions.
 - Added `CUSTOMER_CONVERSATIONS.md` template to log buyer discovery and validation calls.
 - Verified `tsc --noEmit`, `eslint`, `vitest` (10/10 passing), and `next build` all pass cleanly.
+
+## Day 4 (2026-12-18)
+- Added real backend lead capture (`POST /api/leads`) with Zod validation, honeypot field, IP rate limiting, Upstash Redis / local `.data/` storage, and optional Resend email delivery.
+- Added shareable report snapshots (`POST /api/reports`, `/report/[id]`) with dynamic metadata and Open Graph preview images (`opengraph-image.tsx`).
+- Wired the price-alert signup form to `/api/leads` and added `lead-schema` unit tests.
