@@ -19,3 +19,19 @@ Run `npm test` in the project root. This command is also executed automatically 
 | 8 | `__tests__/intake-schema.test.ts` | `accepts valid structured LLM extraction output and preserves inferredFields` | Validates well-formed structured JSON output from the plain-English intake LLM and tracks inferred fields. |
 | 9 | `__tests__/intake-schema.test.ts` | `rejects hallucinated model IDs not present in the verified model registry` | Ensures unknown or hallucinated model IDs trigger schema failure and fall back cleanly to the manual form. |
 | 10 | `__tests__/intake-schema.test.ts` | `rejects out-of-bounds shares (>1.0) or negative token counts` | Guards against malformed percentages (`> 1.0`) or negative token counts in LLM JSON responses. |
+
+## Day 5 Additions (Lead Schema & Rate Limiting)
+- `__tests__/lead-schema.test.ts` (4 tests):
+  - Accepts valid `price_alert` and `audit_call` payloads and normalizes email casing/whitespace.
+  - Rejects invalid email addresses.
+  - Rejects negative monthly spend values.
+  - Blocks requests exceeding the hourly per-IP rate limit.
+- Total test suite: **3 test files, 14 tests passing**.
+
+## Day 5 Additions (Lead Schema & Rate Limiting)
+- `__tests__/lead-schema.test.ts` (4 tests):
+  - Accepts valid `price_alert` and `audit_call` payloads and normalizes email casing/whitespace.
+  - Rejects invalid email addresses.
+  - Rejects negative monthly spend values.
+  - Blocks requests exceeding the hourly per-IP rate limit.
+- Total test suite: **3 test files, 14 tests passing**.

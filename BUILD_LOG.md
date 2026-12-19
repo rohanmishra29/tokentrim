@@ -25,3 +25,8 @@
 - Added real backend lead capture (`POST /api/leads`) with Zod validation, honeypot field, IP rate limiting, Upstash Redis / local `.data/` storage, and optional Resend email delivery.
 - Added shareable report snapshots (`POST /api/reports`, `/report/[id]`) with dynamic metadata and Open Graph preview images (`opengraph-image.tsx`).
 - Wired the price-alert signup form to `/api/leads` and added `lead-schema` unit tests.
+
+## Day 5 (2026-12-19)
+- Added required engineering and entrepreneurial documentation: `ARCHITECTURE.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `LANDING_COPY.md`, and `METRICS.md`.
+- Updated `TESTS.md` to document the 4 new `lead-schema` unit tests (14/14 passing).
+- Prepared repo for final Vercel deployment and Day 6 customer interviews / retro.
